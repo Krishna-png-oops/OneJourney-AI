@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>OneJourney AI</title>
+
+    <style>
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+            padding:30px;
+        }
+
+        .container{
+            max-width:900px;
+            margin:auto;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        input{
+            width:40%;
+            padding:12px;
+            margin:10px;
+        }
+
+        button{
+            padding:12px 20px;
+            cursor:pointer;
+        }
+
+        .card{
+            background:white;
+            padding:20px;
+            margin-top:20px;
+            border-radius:10px;
+            box-shadow:0px 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .route{
+            margin-top:15px;
+            padding:15px;
+            border:1px solid #ddd;
+            border-radius:8px;
+        }
+
+        .recommended{
+            border:2px solid green;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚇 OneJourney AI</h1>
+
+    <h3>AI Smart Mobility Assistant</h3>
+
+    <input
+        type="text"
+        id="source"
+        placeholder="Enter Source"
+    >
+
+    <input
+        type="text"
+        id="destination"
+        placeholder="Enter Destination"
+    >
+
+    <button onclick="findRoute()">
+        Find Best Route
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+async function findRoute(){
+
+    let source =
+    document.getElementById("source").value;
+
+    let destination =
+    document.getElementById("destination").value;
+
+    const response =
+    await fetch(
+    `http://127.0.0.1:8000/route?source=${source}&destination=${destination}`
+    );
+
+    const data = await response.json();
+
+    let html = "";
+
+    html += `
+    <div class="card recommended">
+
+        <h2>⭐ AI Recommended Route</h2>
+
+        <p><b>From:</b> ${data.source}</p>
+
+        <p><b>To:</b> ${data.destination}</p>
+
+        <p><b>Mode:</b>
+        ${data.recommended.mode}</p>
+
+        <p><b>Time:</b>
+        ${data.recommended.time} min</p>
+
+        <p><b>Cost:</b>
+        ₹${data.recommended.cost}</p>
+
+        <p><b>Crowd Prediction:</b>
+        ${data.recommended.crowd}</p>
+
+        <p><b>CO₂ Saved:</b>
+        ${data.recommended.co2} g</p>
+
+        <p><b>AI Reason:</b>
+        ${data.recommended.reason}</p>
+
+    </div>
+    `;
+
+    html += `
+    <div class="card">
+
+        <h2>All Travel Options</h2>
+    `;
+
+    data.all_routes.forEach(route => {
+
+        html += `
+
+        <div class="route">
+
+            <h3>${route.mode}</h3>
+
+            <p>Time:
+            ${route.time} min</p>
+
+            <p>Cost:
+            ₹${route.cost}</p>
+
+            <p>Crowd:
+            ${route.crowd}</p>
+
+            <p>CO₂:
+            $  {route.co2} g</p>
+
+        </div>
+
+        `;
+    });
+
+    html += `</div>`;
+
+    document.getElementById("result").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
